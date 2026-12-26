@@ -14,6 +14,7 @@ from abletoolz.plugins.converters import fabfilter as _fabfilter_conversions  # 
 from abletoolz.plugins.converters import izotope_ozone as _ozone_conversion  # noqa: F401
 from abletoolz.plugins.converters import izotope_trash as _trash_conversion  # noqa: F401
 from abletoolz.plugins.converters import korg_ms20 as _korg_ms20_conversion  # noqa: F401
+from abletoolz.plugins.converters import labs as _labs_conversion  # noqa: F401
 from abletoolz.plugins.converters import lounge_lizard as _lounge_lizard_conversion  # noqa: F401
 from abletoolz.plugins.converters import minimoog_v as _minimoog_v_conversion  # noqa: F401
 from abletoolz.plugins.converters import ohmicide as _ohmicide_conversion  # noqa: F401
@@ -52,6 +53,8 @@ from abletoolz.plugins.state import (  # noqa: F401
     prophet_5_v,
     serato,
     sonimus,
+    spitfire_audio,
+    splice,
     subsonic_labs,
     surge_synth_team,
     twin_delay,

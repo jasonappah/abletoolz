@@ -190,6 +190,8 @@ Arrows show implemented directions, not every format the plugin itself ships in.
 | Ohm Force Ohmicide | None | → Ohmicide[S] VST3 or VST2 | — |
 | Serato Sample | VST2 ↔ VST3 | None | Relink samples |
 | Sonimus Satson Channel | None | None; mapped | — |
+| Spitfire Audio LABS | Between VST2, VST3 and AU, any direction | → Splice INSTRUMENT VST3 / AU | — |
+| Splice INSTRUMENT | VST3 ↔ AU | None | — |
 | Subsonic Labs Wolfram | None | None; mapped | — |
 | Surge | None | → Surge XT VST3 / AU | — |
 | Surge XT, Surge XT Effects | VST3 ↔ AU | None | — |

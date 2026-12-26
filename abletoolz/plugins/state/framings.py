@@ -242,7 +242,7 @@ def vstw_chunk(buffer: bytes) -> bytes | None:
         return None
 
 
-def vstw_wrap(chunk: bytes, fx_id: int, fx_version: int) -> bytes:
+def vstw_wrap(chunk: bytes, fx_id: int, fx_version: int, program_count: int = 0) -> bytes:
     """Wrap ``chunk`` in the ``VstW`` envelope a JUCE VST3 writes, for one plugin.
 
     Measured 2026-10-22 on ValhallaFreqEcho 1.2.8 and ValhallaSupermassive
@@ -251,15 +251,16 @@ def vstw_wrap(chunk: bytes, fx_id: int, fx_version: int) -> bytes:
     UniqueId as its fxID and its version code as its fxVersion -- the same
     number its Audio Unit declares as its component version. Built from those
     two numbers and the chunk, the envelope is byte for byte the one the plugin
-    wrote, and a patch written this way reads back unchanged.
+    wrote, and a patch written this way reads back unchanged. LABS 3.7.29 and
+    Splice INSTRUMENT 3.3.12 write a ``program_count`` of 1.
 
-    The caller brings the two numbers: they belong to the target plugin, not to
+    The caller brings the numbers: they belong to the target plugin, not to
     the chunk.
     """
     bank = FxbChunkBank(
         fx_id=fx_id.to_bytes(4, "big", signed=True),
         fx_version=fx_version,
-        program_count=0,
+        program_count=program_count,
         chunk=chunk,
         version=_VSTW_BANK_VERSION,
     )
@@ -388,6 +389,7 @@ class JuceVstw:
     fx_id: int
     fx_version: int
     own_bypass: bool = False
+    program_count: int = 0
 
     def lift(self, state: bytes) -> bytes:
         inner = vstw_chunk(state)
@@ -396,4 +398,5 @@ class JuceVstw:
         return JuceTrailer(self.own_bypass).lift(inner)
 
     def lower(self, patch: bytes) -> bytes:
-        return vstw_wrap(juce_private_data_add(patch, own_bypass=self.own_bypass), self.fx_id, self.fx_version)
+        chunk = juce_private_data_add(patch, own_bypass=self.own_bypass)
+        return vstw_wrap(chunk, self.fx_id, self.fx_version, self.program_count)

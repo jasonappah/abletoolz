@@ -3,6 +3,14 @@
 User-facing changes and migration notes, newest first. Current usage belongs in
 the [README](README.md); `abletoolz --plugin-maps` prints plugin-by-plugin support.
 
+## Unreleased
+
+- Spitfire Audio LABS, which is no longer updated, converts to Splice INSTRUMENT, which
+  plays the same packs. The preset, its controls and their MIDI CCs carry across. The pack
+  must be installed: a LABS install on disk works. The plan says when a setting may not
+  carry, such as the envelope's release in the bass and electric guitar packs. LABS also
+  swaps between VST2, VST3 and AU, and Splice INSTRUMENT between VST3 and AU.
+
 ## 2.2.1 — 2026-11-03
 
 - Every command prints one short block per set: its Live version, BPM and

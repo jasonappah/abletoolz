@@ -160,6 +160,7 @@ SHIPPED = {
     ("native-instruments.absynth-3", "native-instruments.absynth-5"),
     ("ni.pro-53", "arturia.prophet-5-v"),
     ("ohm-force.ohmicide", "ohm-force.ohmicide-s"),
+    ("spitfire-audio.labs", "splice.instrument"),
     ("surge-synth-team.surge-1", "surge-synth-team.surge-xt"),
     ("xfer.serum", "xfer.serum-2"),
 }
