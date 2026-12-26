@@ -1,10 +1,13 @@
 """LABS patches into Splice INSTRUMENT: the numbered slots, what stays in ARTIC, what is said or refused.
 
-Every patch here is synthetic: the elements both plugins save, with a made-up pack and preset.
+The files in ``state_fixtures/labs`` are native: two devices LABS saved, and what Splice INSTRUMENT saved in Live
+after opening each one converted (see its ``manifest.json``). The other patches are synthetic, to reach the settings
+and the damage those two do not have.
 """
 
 from __future__ import annotations
 
+import pathlib
 import plistlib
 import struct
 from collections.abc import Mapping
@@ -22,7 +25,10 @@ from abletoolz.plugins.state.all_plugins import CATALOG
 from abletoolz.plugins.state.errors import StateTransformError
 from abletoolz.plugins.state.framings import JUCE_PRIVATE_DATA_TAG
 from abletoolz.plugins.state.measured import StateEvidence
-from abletoolz.plugins.state.plugin_map import PluginMap
+from abletoolz.plugins.state.plugin_map import FormatState, PluginMap
+
+FIXTURES = pathlib.Path(__file__).parent / "state_fixtures" / "labs"
+PRESETS = {"soft-piano": 6, "warm-bass": 10}  # and how many controls Splice INSTRUMENT's version has
 
 # What LABS writes for a preset that leaves every control alone: its 53 controls, nine with a CC of LABS's own.
 AT_REST = {
@@ -101,6 +107,33 @@ def test_each_measured_control_takes_its_slot_with_its_value_text_and_cc(name: s
     text = "0.3000000119209290"
     assert slots(conversion.convert(patch((name, text), cc="74")).patch) == {f"g_general_param_{slot}": (text, "74")}
     assert slot in conversion.MEASURED
+
+
+def _native(name: str) -> FormatState:
+    return FormatState((FIXTURES / f"{name}.vst3.state").read_bytes(), b"")
+
+
+@pytest.mark.parametrize("preset", PRESETS)
+def test_a_device_labs_saved_converts_to_what_splice_instrument_kept_of_it(preset: str) -> None:
+    source, target = _map("spitfire-audio.labs"), _map("splice.instrument")
+    converted = conversion.convert(source.lift(_native(f"{preset}.labs"), PluginKind.VST3)).patch
+    kept = slots(target.lift(_native(f"{preset}.splice"), PluginKind.VST3))
+    assert len(kept) == PRESETS[preset] and len(slots(converted)) == len(conversion.CONTROLS)
+    for slot, (value, cc) in kept.items():
+        written, written_cc = slots(converted)[slot]
+        assert (float(written), written_cc) == (pytest.approx(float(value)), cc), slot
+
+
+@pytest.mark.parametrize("preset", PRESETS)
+@pytest.mark.parametrize(
+    ("suffix", "map_id", "root"),
+    [("labs", "spitfire-audio.labs", "Labs"), ("splice", "splice.instrument", splice.ROOT)],
+)
+def test_a_native_save_is_framed_and_spelled_byte_for_byte(preset: str, suffix: str, map_id: str, root: str) -> None:
+    native, plugin = _native(f"{preset}.{suffix}"), _map(map_id)
+    held = plugin.lift(native, PluginKind.VST3)
+    assert plugin.lower(held, PluginKind.VST3) == native
+    assert juce_xml.encode(juce_xml.parse(held, root)) == held
 
 
 def test_every_slot_holds_the_control_labs_lists_at_its_place() -> None:
